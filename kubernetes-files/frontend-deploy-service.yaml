@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  labels:
+    app: frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+      - name: frontend
+        image: 585768170158.dkr.ecr.us-east-1.amazonaws.com/frontend:latest
+        ports:
+        - containerPort: 80
+        env:
+        - name: REACT_APP_API_BASE_URL
+          value: "http://a6a711c0959154ae7b848081fbbbc0db-948275950.us-east-1.elb.amazonaws.com"
+---
+apiVersion: v1
+kind: Service
+metadata: 
+  name: frontend
+spec:
+  ports:
+  - port: 80
+    targetPort: 80
+    protocol: TCP
+    # nodePort: 31004  # Optional: Specify a nodePort if you want a fixed port
+  selector:
+    app: frontend
+  type: LoadBalancer
